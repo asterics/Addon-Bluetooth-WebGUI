@@ -47,6 +47,11 @@ function SerialCommunicator() {
             console.log(error);
             return Promise.reject(C.ERROR_SERIAL_BUSY);
         });
+        // The device only sends data if DTR ("terminal ready") is active. Not all browsers activate it when opening the port
+        // (e.g. Chromium 159 as snap package on Linux).
+        await _port.setSignals({dataTerminalReady: true, requestToSend: true}).catch((error) => {
+            console.warn("could not set serial signals:", error); // e.g. not supported by the port
+        });
         await listenToPort().catch(() => {
             return Promise.reject(C.ERROR_SERIAL_CONNECT_FAILED);
         });
